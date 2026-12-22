@@ -1,11 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DROP — AI Calorie &amp; Hydration Tracker</title>
 
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DROP" />
+  <meta name="application-name" content="DROP" />
+  <meta id="meta-theme-color" name="theme-color" content="#FFFFFF" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('drop_theme');
+        var theme = saved === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#09090B' : '#FFFFFF');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            canvas: 'var(--bg)',
+            surface: 'var(--surface)',
+            hairline: 'var(--hairline)',
+            ink: 'var(--ink)',
+            muted: 'var(--muted)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F4F4F5;
+      --hairline: #E4E4E7;
+      --ink: #111111;
+      --muted: #71717A;
+      --btn-solid-bg: #111111;
+      --btn-solid-fg: #FFFFFF;
+      --btn-solid-hover: #27272A;
+    }
+    html[data-theme="dark"] {
+      --bg: #09090B;
+      --surface: #18181B;
+      --hairline: #27272A;
+      --ink: #FFFFFF;
+      --muted: #A1A1AA;
+      --btn-solid-bg: #FFFFFF;
+      --btn-solid-fg: #111111;
+      --btn-solid-hover: #E4E4E7;
+    }
+    *, *::before, *::after { box-sizing: border-box; box-shadow: none !important; }
+    html, body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background-color: var(--bg); color: var(--ink);
+      font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .site-header { position: sticky; top: 0; z-index: 30; background-color: var(--bg); }
+    .site-main { position: relative; z-index: 10; max-width: 720px; margin: 0 auto; background-color: var(--bg); padding-bottom: 48px; }
+    .btn-pill { border-radius: 9999px; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+    .btn-circle { border-radius: 9999px; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+    .btn-theme-solid { background-color: var(--btn-solid-bg); color: var(--btn-solid-fg); }
+    .btn-theme-solid:hover { background-color: var(--btn-solid-hover); }
+    .btn-water-solid { background-color: #111111; color: #FFFFFF; }
+    .btn-water-solid:hover { background-color: #27272A; }
+    .underline-input, .underline-select {
+      border: none; border-bottom: 1.5px solid var(--hairline);
+      background-color: transparent; border-radius: 0; outline: none; color: var(--ink);
+    }
+    .underline-input:focus, .underline-select:focus { border-bottom-color: var(--ink); border-bottom-width: 2px; }
+    .underline-select option { background-color: var(--bg); color: var(--ink); }
+
+    @keyframes movingCmyGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .cmy-header-strip {
+      width: 100%; height: 4px;
+      background: linear-gradient(270deg, #00e5ff, #ffe600, #ff00a8, #00b8ff, #d600ff, #00e5ff);
+      background-size: 400% 400%; animation: movingCmyGradient 14s ease-in-out infinite;
+    }
+    .cmy-bottom-band {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 38vh; z-index: 0; pointer-events: none;
+      background: linear-gradient(270deg, #00e5ff, #ffe600, #ff00a8, #00b8ff, #d600ff, #00e5ff);
+      background-size: 400% 400%; animation: movingCmyGradient 14s ease-in-out infinite;
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0) 100%);
+    }
+    .bar-food { background-color: #ff00a8; }
+    .bar-water { background-color: #00e5ff; }
+    .bar-streak { background-color: #ffe600; }
+    .log-food-band { background-color: #000000; color: #FFFFFF; }
+    .underline-input-inv, .underline-select-inv {
+      border: none; border-bottom: 1.5px solid #27272A; background-color: #000000;
+      border-radius: 0; outline: none; color: #FFFFFF;
+    }
+    .underline-input-inv::placeholder { color: #A1A1AA; }
+    .underline-input-inv:focus, .underline-select-inv:focus { border-bottom-color: #FFFFFF; border-bottom-width: 2px; }
+    .underline-select-inv option { background-color: #000000; color: #FFFFFF; }
+
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim { animation: toastIn 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink antialiased">
+
+  <div class="cmy-bottom-band" aria-hidden="true"></div>
+  <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bg-canvas text-ink border border-hairline p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold uppercase tracking-tight">Settings</h2>
+        <button type="button" id="settings-modal-close" class="btn-circle w-8 h-8 bg-surface hover:bg-hairline text-ink text-sm font-bold flex items-center justify-center">×</button>
+      </div>
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest">Audio SFX</div>
+          <div class="text-[11px] text-muted mt-0.5">Water droplet &amp; UI click sounds</div>
+        </div>
+        <button type="button" id="mute-toggle-btn" class="btn-pill px-4 py-1.5 bg-surface hover:bg-hairline text-ink text-xs font-bold">SFX ON</button>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest">Danger Zone</div>
+          <div class="text-[11px] text-muted mt-0.5">Wipe all saved food and water logs</div>
+        </div>
+        <button type="button" id="clear-data-btn" class="btn-pill px-3.5 py-1.5 bg-surface hover:bg-hairline text-ink text-xs font-bold">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="max-w-[720px] mx-auto px-4 sm:px-6 pt-4 pb-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <svg class="w-6 h-6 text-ink shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 1.2L4.2 12.6C2.6 15 3.1 18.5 5.4 20.6C7.2 22.2 9.5 22.9 12 22.9C14.5 22.9 16.8 22.2 18.6 20.6C20.9 18.5 21.4 15 19.8 12.6L12 1.2ZM12 5.4L8.2 11.4L14.4 15.1L12 5.4ZM7.3 13.6L6.6 14.8C5.9 16.1 6.3 17.8 7.5 18.8C8.6 19.7 10.2 20.2 12 20.2C13.7 20.2 15.2 19.8 16.3 19L7.3 13.6Z"/>
+          </svg>
+          <span class="text-xl font-black tracking-tight uppercase text-ink leading-none">DROP</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" id="streak-pill-btn" class="btn-pill px-3 py-1.5 bg-surface hover:bg-hairline text-ink text-xs font-semibold">
+            <span id="header-streak-count">0d streak</span>
+          </button>
+          <button type="button" id="theme-toggle-btn" aria-label="Toggle theme" class="btn-circle w-8 h-8 border border-hairline hover:border-ink text-ink flex items-center justify-center">◐</button>
           <button type="button" id="settings-btn" aria-label="Settings" class="btn-circle w-8 h-8 border border-hairline hover:border-ink text-ink flex items-center justify-center">⚙</button>
         </div>
       </div>
     </div>
     <div class="cmy-header-strip" aria-hidden="true"></div>
   </header>
+
   <main class="site-main px-4 sm:px-6 pt-0">
+
     <!-- TODAY TAB -->
     <section id="view-today">
       <div class="log-food-band -mx-4 sm:-mx-6 px-5 sm:px-8 py-8 mb-3 space-y-5">
@@ -22,10 +198,12 @@
             <button type="button" id="manual-toggle-btn" class="btn-pill px-3.5 py-1.5 bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold whitespace-nowrap">+ Manual</button>
           </div>
         </div>
+
         <form id="ai-lookup-form" action="javascript:void(0)" class="space-y-4">
           <input id="food-query-input" type="text" autocomplete="off" placeholder="Describe food or brand (e.g., 2 eggs, Pepsi)..." class="w-full underline-input-inv py-2 text-sm font-medium" />
           <button id="ai-lookup-btn" type="submit" class="btn-pill w-full px-6 py-3 bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm font-bold">Look Up &amp; Add</button>
         </form>
+
         <form id="manual-entry-form" action="javascript:void(0)" class="hidden pt-5 border-t border-zinc-800 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <input id="manual-name" type="text" placeholder="Food name" class="underline-input-inv py-1.5 text-sm font-medium" />
@@ -40,6 +218,7 @@
           <button type="submit" class="btn-pill px-5 py-2 bg-white hover:bg-zinc-200 text-black text-xs font-bold">Add</button>
         </form>
       </div>
+
       <nav aria-label="Primary Navigation" class="mb-6 bg-canvas">
         <div class="h-12 flex items-center justify-around gap-2">
           <button type="button" data-nav-tab="today" class="btn-pill px-5 py-2 text-xs sm:text-sm font-bold btn-theme-solid">Today</button>
@@ -47,6 +226,7 @@
           <button type="button" data-nav-tab="month" class="btn-pill px-5 py-2 text-xs sm:text-sm font-bold bg-transparent text-muted hover:text-ink hover:bg-surface">Month</button>
         </div>
       </nav>
+
       <div class="flex items-center justify-between gap-3 mb-9">
         <button type="button" id="prev-day-btn" class="btn-circle w-9 h-9 border border-hairline hover:border-ink text-ink flex items-center justify-center">←</button>
         <div class="text-center">
@@ -55,6 +235,7 @@
         </div>
         <button type="button" id="next-day-btn" class="btn-circle w-9 h-9 border border-hairline hover:border-ink text-ink flex items-center justify-center">→</button>
       </div>
+
       <div class="space-y-4 mb-9">
         <div class="flex items-center justify-between">
           <div class="text-[11px] font-semibold uppercase tracking-widest text-muted">Daily Calories</div>
@@ -80,6 +261,7 @@
           <div><span class="text-muted uppercase">Fat</span> <strong id="macro-fat" class="ml-1">0g</strong></div>
         </div>
       </div>
+
       <div class="py-8 flex flex-col gap-4 border-b border-hairline">
         <div class="flex items-baseline justify-between">
           <div>
@@ -100,11 +282,13 @@
           <button type="button" data-add-oz="24" class="quick-water-btn btn-pill btn-water-solid py-2 font-bold text-xs sm:text-sm">+24 oz</button>
         </div>
       </div>
+
       <div class="pt-8 space-y-6">
         <h3 class="text-xs font-bold uppercase tracking-widest text-ink">Food Log</h3>
         <div id="meals-container" class="space-y-8"></div>
       </div>
     </section>
+
     <!-- WATER TAB -->
     <section id="view-water" class="hidden space-y-8">
       <nav aria-label="Water Navigation" class="bg-canvas mt-2 py-1">
@@ -129,6 +313,7 @@
       </div>
       <div id="water-log-list" class="divide-y divide-hairline border-t border-hairline"></div>
     </section>
+
     <!-- MONTH TAB -->
     <section id="view-month" class="hidden space-y-4">
       <nav aria-label="Month Navigation" class="bg-canvas mt-2 py-1">
@@ -138,6 +323,7 @@
           <button type="button" data-nav-tab="month" class="btn-pill px-5 py-2 text-xs sm:text-sm font-bold btn-theme-solid">Month</button>
         </div>
       </nav>
+
       <div class="space-y-3 pb-4 border-b border-hairline">
         <div class="flex items-center justify-between gap-3">
           <button type="button" id="prev-month-btn" class="btn-circle w-9 h-9 border border-hairline hover:border-ink text-ink font-medium">←</button>
@@ -149,6 +335,7 @@
         </div>
         <div id="calendar-grid" class="grid grid-cols-7 gap-y-1.5 gap-x-1"></div>
       </div>
+
       <div id="month-selected-day-panel" class="pt-4 border-b border-hairline pb-4 space-y-3">
         <div class="text-[11px] font-semibold uppercase tracking-widest text-muted">Selected Date Summary</div>
         <h3 id="month-detail-date-label" class="text-lg font-extrabold text-ink">Today</h3>
@@ -158,6 +345,7 @@
         </div>
         <div id="month-detail-foods" class="divide-y divide-hairline border-t border-hairline text-xs"></div>
       </div>
+
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
         <div><div class="text-[11px] font-semibold uppercase tracking-widest text-muted">Avg Daily Cal</div><div id="stat-avg-cal" class="text-3xl font-black text-ink mt-1">0</div></div>
         <div><div class="text-[11px] font-semibold uppercase tracking-widest text-muted">Days Tracked</div><div id="stat-days-logged" class="text-3xl font-black text-ink mt-1">0</div></div>
@@ -165,13 +353,17 @@
         <div><div class="text-[11px] font-semibold uppercase tracking-widest text-muted">Water Goal Met</div><div id="stat-water-hits" class="text-3xl font-black text-ink mt-1">0</div></div>
       </div>
     </section>
+
   </main>
+
   <script>
     (function () {
       'use strict';
+
       var STORAGE_KEY = 'drop_app_state_v1';
       var THEME_KEY = 'drop_theme';
       var MEAL_CATEGORIES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+
       var CATALOG = [
         ['Apple', 95, 0, 25, 0, '1 medium', 'Snack'],
         ['Banana', 105, 1, 27, 0, '1 medium', 'Snack'],
@@ -182,6 +374,7 @@
         ['Pepsi', 150, 0, 41, 0, '12 oz can', 'Snack'],
         ['Turkey Sandwich', 340, 24, 38, 9, '1 sandwich', 'Lunch']
       ];
+
       function $(id) { return document.getElementById(id); }
       function escapeHtml(s) {
         return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -195,6 +388,7 @@
         var p = String(key).split('-');
         return new Date(Number(p[0]) || 2026, (Number(p[1]) || 1) - 1, Number(p[2]) || 1);
       }
+
       var defaultState = {
         calorieGoal: 2000,
         waterGoalOz: 64,
@@ -202,6 +396,7 @@
         foodLogs: {},
         waterLogs: {}
       };
+
       function loadState() {
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
@@ -218,12 +413,15 @@
           return JSON.parse(JSON.stringify(defaultState));
         }
       }
+
       var state = loadState();
       var currentDateKey = getLocalDateKey();
       var calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
+
       function showToast(msg) {
         var c = $('toast-container');
         if (!c) return;
@@ -233,6 +431,7 @@
         c.appendChild(el);
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2400);
       }
+
       function getDayCalories(key) {
         return (state.foodLogs[key] || []).reduce(function (s, i) { return s + (Number(i.calories) || 0); }, 0);
       }
@@ -245,6 +444,7 @@
         while (getDayWaterOz(getLocalDateKey(cur)) >= state.waterGoalOz) { streak++; cur.setDate(cur.getDate() - 1); }
         return streak;
       }
+
       function switchTab(tab) {
         ['today', 'water', 'month'].forEach(function (t) {
           if ($('view-' + t)) $('view-' + t).classList.toggle('hidden', t !== tab);
@@ -257,6 +457,7 @@
         });
         renderAll();
       }
+
       function addFoodItem(item) {
         if (!state.foodLogs[currentDateKey]) state.foodLogs[currentDateKey] = [];
         state.foodLogs[currentDateKey].push(item);
@@ -264,6 +465,7 @@
         renderAll();
         showToast('Logged ' + item.name);
       }
+
       function addWaterOz(oz) {
         if (!state.waterLogs[currentDateKey]) state.waterLogs[currentDateKey] = [];
         state.waterLogs[currentDateKey].push({
@@ -275,8 +477,10 @@
         renderAll();
         showToast('Added +' + oz + ' oz');
       }
+
       function renderAll() {
         if ($('header-streak-count')) $('header-streak-count').textContent = calculateWaterStreak() + 'd streak';
+
         var items = state.foodLogs[currentDateKey] || [];
         var totals = items.reduce(function (a, i) {
           a.cal += Number(i.calories) || 0;
@@ -285,12 +489,14 @@
           a.f += Number(i.fat) || 0;
           return a;
         }, { cal: 0, p: 0, c: 0, f: 0 });
+
         var dObj = parseDateKey(currentDateKey);
         var isToday = currentDateKey === getLocalDateKey();
         if ($('today-date-label')) {
           $('today-date-label').textContent = (isToday ? 'Today · ' : '') + dObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         }
         if ($('jump-today-btn')) $('jump-today-btn').classList.toggle('hidden', isToday);
+
         if ($('cal-eaten')) $('cal-eaten').textContent = fmtNum(totals.cal);
         var rem = state.calorieGoal - totals.cal;
         if ($('cal-remaining')) $('cal-remaining').textContent = rem >= 0 ? fmtNum(rem) + ' left' : fmtNum(Math.abs(rem)) + ' over';
@@ -298,6 +504,7 @@
         if ($('macro-protein')) $('macro-protein').textContent = totals.p + 'g';
         if ($('macro-carbs')) $('macro-carbs').textContent = totals.c + 'g';
         if ($('macro-fat')) $('macro-fat').textContent = totals.f + 'g';
+
         var wOz = getDayWaterOz(currentDateKey);
         if ($('today-water-current')) $('today-water-current').textContent = wOz + ' oz';
         if ($('today-water-goal')) $('today-water-goal').textContent = state.waterGoalOz + ' oz';
@@ -305,6 +512,7 @@
         if ($('water-current-display')) $('water-current-display').textContent = String(wOz);
         if ($('water-goal-display')) $('water-goal-display').textContent = state.waterGoalOz + ' oz';
         if ($('water-progress-bar')) $('water-progress-bar').style.width = Math.min(100, Math.round((wOz / Math.max(1, state.waterGoalOz)) * 100)) + '%';
+
         if ($('meals-container')) {
           $('meals-container').innerHTML = MEAL_CATEGORIES.map(function (cat) {
             var list = items.filter(function (i) { return i.category === cat; });
@@ -316,6 +524,7 @@
             return '<div><h3 class="text-xs font-bold uppercase tracking-widest mb-2">' + cat + '</h3>' + rows + '</div>';
           }).join('');
         }
+
         var wLogs = state.waterLogs[currentDateKey] || [];
         if ($('water-log-list')) {
           $('water-log-list').innerHTML = wLogs.length === 0
@@ -324,6 +533,7 @@
                 return '<div class="flex items-center justify-between py-3"><span class="text-sm font-bold">+' + e.oz + ' oz</span><span class="text-xs text-muted">' + escapeHtml(e.timestamp) + '</span></div>';
               }).join('');
         }
+
         // Month calendar
         var y = calendarMonth.getFullYear(), m = calendarMonth.getMonth(), todayKey = getLocalDateKey();
         if ($('month-title')) $('month-title').textContent = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
@@ -347,6 +557,7 @@
         if ($('stat-days-logged')) $('stat-days-logged').textContent = String(daysTracked);
         if ($('stat-total-water')) $('stat-total-water').textContent = totalWater + ' oz';
         if ($('stat-water-hits')) $('stat-water-hits').textContent = String(waterHits);
+
         if ($('month-detail-date-label')) $('month-detail-date-label').textContent = parseDateKey(currentDateKey).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
         if ($('month-detail-cal')) $('month-detail-cal').textContent = fmtNum(getDayCalories(currentDateKey)) + ' kcal';
         if ($('month-detail-water')) $('month-detail-water').textContent = getDayWaterOz(currentDateKey) + ' oz';
@@ -359,6 +570,16 @@
               }).join('');
         }
       }
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+
+              
       window.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-nav-tab]').forEach(function (b) {
           b.addEventListener('click', function () { switchTab(b.getAttribute('data-nav-tab')); });
@@ -427,7 +648,8 @@
         renderAll();
       });
     })();
+
+            
   </script>
-  <script>
 </body>
 </html>
