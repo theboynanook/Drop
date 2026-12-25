@@ -120,7 +120,7 @@
       mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0) 100%);
     }
 
-    /* Sticky Header */
+    /* Sticky Opaque Header */
     .site-header {
       position: sticky;
       top: 0;
@@ -665,6 +665,13 @@
       min-height: 15px;
     }
 
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
     /* Toast */
     #toast-container {
       position: fixed;
@@ -673,7 +680,7 @@
       transform: translateX(-50%);
       z-index: 60;
       width: 92%;
-      max-width: 400px;
+      max-width: 420px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -732,15 +739,28 @@
         <div>
           <div class="label-xs">Model</div>
           <select id="settings-groq-model" class="underline-select">
-            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
-            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="openai/gpt-oss-120b">GPT-OSS 120B — Default</option>
+            <option value="openai/gpt-oss-20b">GPT-OSS 20B — Fast</option>
+            <option value="qwen/qwen3.8-27b">Qwen 3.8 27B</option>
           </select>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button type="button" id="settings-save-groq" class="btn-pill btn-theme-solid">Save Key</button>
+          <button type="button" id="settings-check-models" class="btn-pill btn-outline">Check Models</button>
           <button type="button" id="settings-clear-groq" class="btn-pill btn-surface">Clear Key</button>
         </div>
         <div id="settings-groq-status" style="font-size:11px;color:var(--muted);min-height:14px;"></div>
+      </div>
+
+      <!-- Sound Effects -->
+      <div style="padding-bottom:16px;border-bottom:1px solid var(--hairline);margin-bottom:16px;">
+        <div class="toggle-row">
+          <div>
+            <div class="label-xs" style="color:var(--ink);">Sound Effects</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Droplet &amp; click Web Audio SFX</div>
+          </div>
+          <button type="button" id="settings-sfx-toggle" class="btn-pill btn-theme-solid">SFX: On</button>
+        </div>
       </div>
 
       <!-- Goals -->
@@ -761,7 +781,7 @@
       </div>
 
       <!-- Danger Zone -->
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div class="toggle-row">
         <div>
           <div class="label-xs">Danger Zone</div>
           <div style="font-size:12px;color:var(--muted);margin-top:2px;">Wipe all saved food and water logs</div>
@@ -831,6 +851,32 @@
         </div>
         <div style="display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--hairline);">
           <button type="button" id="edit-food-delete" class="btn-pill btn-surface">Remove</button>
+          <button type="submit" class="btn-pill btn-theme-solid">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Water Modal -->
+  <div id="edit-water-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-water-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="edit-water-title" class="modal-title">Edit Water Entry</h2>
+        <button type="button" id="edit-water-close" class="btn-circle btn-surface" aria-label="Close">×</button>
+      </div>
+      <form id="edit-water-form" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="form-grid-2">
+          <div>
+            <div class="label-xs">Amount (oz)</div>
+            <input id="edit-water-oz" type="number" min="1" max="200" step="1" class="underline-input" required />
+          </div>
+          <div>
+            <div class="label-xs">Time</div>
+            <input id="edit-water-time" type="text" class="underline-input" placeholder="e.g., 02:30 PM" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--hairline);">
+          <button type="button" id="edit-water-delete" class="btn-pill btn-surface">Remove</button>
           <button type="submit" class="btn-pill btn-theme-solid">Save Changes</button>
         </div>
       </form>
@@ -964,36 +1010,7 @@
       </div>
     </section>
 
-    <!-- WATER TAB -->
-    <section id="view-water" class="hidden">
-      <nav class="tab-nav" aria-label="Water Navigation">
-        <button type="button" data-nav-tab="today" class="tab-btn">Today</button>
-        <button type="button" data-nav-tab="water" class="tab-btn active">Water</button>
-        <button type="button" data-nav-tab="month" class="tab-btn">Month</button>
-      </nav>
-
-      <div class="section-block" style="padding-top:8px;">
-        <div class="label-xs">Daily Hydration</div>
-        <div style="font-size:54px;font-weight:900;line-height:1.1;margin-top:6px;">
-          <span id="water-current-display">0</span>
-          <span style="font-size:18px;font-weight:600;color:var(--muted);">/ <span id="water-goal-display">64 oz</span></span>
-        </div>
-        <div class="progress-track">
-          <div id="water-progress-bar" class="bar-water" style="width:0%;"></div>
-        </div>
-        <div class="water-grid">
-          <button type="button" data-add-oz="8" class="btn-water-solid">+8 oz</button>
-          <button type="button" data-add-oz="12" class="btn-water-solid">+12 oz</button>
-          <button type="button" data-add-oz="16" class="btn-water-solid">+16 oz</button>
-          <button type="button" data-add-oz="24" class="btn-water-solid">+24 oz</button>
-        </div>
-      </div>
-
-      <div style="padding-top:24px;">
-        <div class="label-xs" style="margin-bottom:10px;">Water Log</div>
-        <div id="water-log-list"></div>
-      </div>
-    </section>
+   
 
     <!-- MONTH TAB -->
     <section id="view-month" class="hidden">
@@ -1041,9 +1058,21 @@
 
       var STORAGE_KEY = 'drop_app_state_v1';
       var THEME_KEY = 'drop_theme';
+      var SFX_KEY = 'drop_sfx_enabled';
       var GROQ_KEY_STORAGE = 'drop_groq_api_key';
       var GROQ_MODEL_STORAGE = 'drop_groq_model';
       var GROQ_HISTORY_STORAGE = 'drop_groq_history';
+      var DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+      var RETIRED_MODELS = [
+        'llama-3.3-70b-versatile',
+        'llama-3.1-8b-instant',
+        'mixtral-8x7b-32768'
+      ];
+      var DEFAULT_MODEL_CATALOG = [
+        { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B — Default' },
+        { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B — Fast' },
+        { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B' }
+      ];
       var MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
       function $(id) { return document.getElementById(id); }
@@ -1062,6 +1091,71 @@
       function parseKey(k) {
         var p = String(k).split('-');
         return new Date(Number(p[0]) || 2026, (Number(p[1]) || 1) - 1, Number(p[2]) || 1);
+      }
+
+      /* Web Audio API Droplet & Click SFX */
+      var audioCtx = null;
+      function isSfxEnabled() {
+        try { return localStorage.getItem(SFX_KEY) !== '0'; } catch (e) { return true; }
+      }
+      function setSfxEnabled(on) {
+        try { localStorage.setItem(SFX_KEY, on ? '1' : '0'); } catch (e) {}
+      }
+      function ensureAudio() {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+      function playClickSfx() {
+        if (!isSfxEnabled()) return;
+        try {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var now = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.045);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } catch (e) {}
+      }
+      function playDropletSfx() {
+        if (!isSfxEnabled()) return;
+        try {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var now = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.09);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } catch (e) {}
+      }
+
+      function updateSfxButton() {
+        var btn = $('settings-sfx-toggle');
+        if (!btn) return;
+        var on = isSfxEnabled();
+        btn.textContent = on ? 'SFX: On' : 'SFX: Off';
+        btn.className = on ? 'btn-pill btn-theme-solid' : 'btn-pill btn-surface';
       }
 
       var defaultState = {
@@ -1092,6 +1186,7 @@
       var calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
       var editingFoodId = null;
       var editingFoodBase = null;
+      var editingWaterId = null;
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1106,7 +1201,7 @@
         c.appendChild(el);
         setTimeout(function () {
           if (el.parentNode) el.parentNode.removeChild(el);
-        }, 3000);
+        }, 3200);
       }
 
       /* Serving parser for proportional scaling */
@@ -1153,13 +1248,118 @@
         updateScaleUI(ratio);
       }
 
-      /* Groq AI Helpers */
+      /* Groq AI Helpers & Retired Model Migration */
       function getGroqKey() {
         try { return (localStorage.getItem(GROQ_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
       }
 
+      function isRetiredModel(m) {
+        var s = String(m || '').trim().toLowerCase();
+        if (!s) return true;
+        if (RETIRED_MODELS.indexOf(s) !== -1) return true;
+        return s.indexOf('llama-3') === 0 || s.indexOf('mixtral-') === 0;
+      }
+
       function getGroqModel() {
-        try { return (localStorage.getItem(GROQ_MODEL_STORAGE) || 'llama-3.3-70b-versatile').trim(); } catch (e) { return 'llama-3.3-70b-versatile'; }
+        try {
+          var saved = (localStorage.getItem(GROQ_MODEL_STORAGE) || '').trim();
+          if (isRetiredModel(saved)) {
+            localStorage.setItem(GROQ_MODEL_STORAGE, DEFAULT_GROQ_MODEL);
+            return DEFAULT_GROQ_MODEL;
+          }
+          return saved;
+        } catch (e) {
+          return DEFAULT_GROQ_MODEL;
+        }
+      }
+
+      function populateModelSelect(ids, selectedId) {
+        var sel = $('settings-groq-model');
+        if (!sel) return;
+        var seen = {};
+        var options = [];
+
+        if (Array.isArray(ids) && ids.length > 0) {
+          ids.forEach(function (id) {
+            if (!id || seen[id]) return;
+            seen[id] = true;
+            var preset = DEFAULT_MODEL_CATALOG.find(function (p) { return p.id === id; });
+            options.push({ id: id, label: preset ? preset.label : id });
+          });
+        } else {
+          DEFAULT_MODEL_CATALOG.forEach(function (p) {
+            seen[p.id] = true;
+            options.push(p);
+          });
+        }
+
+        if (selectedId && !seen[selectedId] && !isRetiredModel(selectedId)) {
+          options.unshift({ id: selectedId, label: selectedId });
+        }
+
+        sel.innerHTML = options.map(function (o) {
+          return '<option value="' + esc(o.id) + '">' + esc(o.label) + '</option>';
+        }).join('');
+
+        var target = options.some(function (o) { return o.id === selectedId; })
+          ? selectedId
+          : (options[0] ? options[0].id : DEFAULT_GROQ_MODEL);
+        sel.value = target;
+      }
+
+      async function checkGroqModels() {
+        var apiKey = ($('settings-groq-key').value || '').trim() || getGroqKey();
+        var status = $('settings-groq-status');
+        if (!apiKey) {
+          status.textContent = 'Enter your Groq API key first.';
+          toast('Enter your Groq API key first');
+          return;
+        }
+        var btn = $('settings-check-models');
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+        status.textContent = 'Querying Groq models endpoint...';
+
+        try {
+          var res = await fetch('https://api.groq.com/openai/v1/models', {
+            headers: { 'Authorization': 'Bearer ' + apiKey }
+          });
+          if (!res.ok) {
+            var errMsg = 'HTTP ' + res.status;
+            try {
+              var errBody = await res.json();
+              if (errBody && errBody.error && errBody.error.message) {
+                errMsg += ': ' + errBody.error.message;
+              }
+            } catch (e) {}
+            throw new Error(errMsg);
+          }
+          var data = await res.json();
+          var liveIds = (data.data || [])
+            .map(function (m) { return m && m.id; })
+            .filter(function (id) { return typeof id === 'string' && id.length > 0; })
+            .sort();
+
+          if (liveIds.length === 0) throw new Error('No enabled models returned.');
+          var preferred = getGroqModel();
+          if (liveIds.indexOf(preferred) === -1) {
+            preferred = liveIds.indexOf(DEFAULT_GROQ_MODEL) !== -1 ? DEFAULT_GROQ_MODEL : liveIds[0];
+          }
+          populateModelSelect(liveIds, preferred);
+          try {
+            localStorage.setItem(GROQ_KEY_STORAGE, apiKey);
+            localStorage.setItem(GROQ_MODEL_STORAGE, preferred);
+          } catch (e) {}
+          status.textContent = 'Found ' + liveIds.length + ' enabled models. Selected: ' + preferred;
+          toast('Loaded ' + liveIds.length + ' Groq models');
+        } catch (err) {
+          var msg = err && err.message ? err.message : 'Network / CORS error';
+          status.textContent = 'Models check failed: ' + msg;
+          toast('Models check failed: ' + msg);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Check Models';
+        }
       }
 
       function loadGroqHistory() {
@@ -1225,7 +1425,7 @@
         var apiKey = getGroqKey();
         if (!apiKey) {
           $('settings-groq-key').value = '';
-          $('settings-groq-model').value = getGroqModel();
+          populateModelSelect(null, getGroqModel());
           $('settings-groq-status').textContent = 'Enter your Groq API key to enable lookups.';
           $('settings-modal').classList.remove('hidden');
           toast('Add your Groq API key in Settings');
@@ -1237,6 +1437,7 @@
         btn.textContent = 'Looking up...';
 
         try {
+          var model = getGroqModel();
           var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: {
@@ -1244,7 +1445,7 @@
               'Authorization': 'Bearer ' + apiKey
             },
             body: JSON.stringify({
-              model: getGroqModel(),
+              model: model,
               temperature: 0.1,
               messages: [
                 {
@@ -1297,6 +1498,7 @@
           saveState();
           render();
           $('groq-query-input').value = '';
+          playClickSfx();
           toast(added === 1 ? 'Added ' + items[0].name : 'Added ' + added + ' items');
         } catch (err) {
           toast('Groq error: ' + (err && err.message ? err.message : 'Network / CORS error'));
@@ -1321,6 +1523,7 @@
       }
 
       function switchTab(tab) {
+        playClickSfx();
         ['today', 'water', 'month'].forEach(function (t) {
           $('view-' + t).classList.toggle('hidden', t !== tab);
         });
@@ -1330,8 +1533,9 @@
         render();
       }
 
-      /* Edit / Delete */
+      /* Edit / Delete Food */
       function openEditFood(id) {
+        playClickSfx();
         var list = state.foodLogs[currentDateKey] || [];
         var item = list.find(function (x) { return String(x.id) === String(id); });
         if (!item) return;
@@ -1369,7 +1573,25 @@
         state.foodLogs[currentDateKey] = state.foodLogs[currentDateKey].filter(function (x) { return String(x.id) !== String(id); });
         saveState();
         render();
+        playClickSfx();
         toast('Entry removed');
+      }
+
+      /* Edit / Delete Water */
+      function openEditWater(id) {
+        playClickSfx();
+        var list = state.waterLogs[currentDateKey] || [];
+        var item = list.find(function (x) { return String(x.id) === String(id); });
+        if (!item) return;
+        editingWaterId = item.id;
+        $('edit-water-oz').value = Number(item.oz) || 8;
+        $('edit-water-time').value = item.timestamp || '';
+        $('edit-water-modal').classList.remove('hidden');
+      }
+
+      function closeEditWater() {
+        editingWaterId = null;
+        $('edit-water-modal').classList.add('hidden');
       }
 
       function deleteWater(id) {
@@ -1377,6 +1599,7 @@
         state.waterLogs[currentDateKey] = state.waterLogs[currentDateKey].filter(function (x) { return String(x.id) !== String(id); });
         saveState();
         render();
+        playClickSfx();
         toast('Water entry removed');
       }
 
@@ -1447,7 +1670,10 @@
               return (
                 '<div class="log-row">' +
                   '<div class="log-info"><span class="log-name">+' + e.oz + ' oz</span> <span class="log-sub" style="margin-left:8px;">' + esc(e.timestamp) + '</span></div>' +
-                  '<button type="button" class="btn-circle btn-surface" data-del-water="' + esc(e.id) + '" aria-label="Remove">×</button>' +
+                  '<div class="log-right">' +
+                    '<button type="button" class="btn-pill btn-surface btn-sm" data-edit-water="' + esc(e.id) + '">Edit</button>' +
+                    '<button type="button" class="btn-circle btn-surface" data-del-water="' + esc(e.id) + '" aria-label="Remove">×</button>' +
+                  '</div>' +
                 '</div>'
               );
             }).join('');
@@ -1508,6 +1734,9 @@
       }
 
       function init() {
+        // Auto-migrate any stale retired model on load
+        getGroqModel();
+
         document.querySelectorAll('[data-nav-tab]').forEach(function (b) {
           b.addEventListener('click', function () { switchTab(b.getAttribute('data-nav-tab')); });
         });
@@ -1525,11 +1754,13 @@
             });
             saveState();
             render();
+            playDropletSfx();
             toast('Added +' + oz + ' oz');
           });
         });
 
         $('theme-toggle-btn').addEventListener('click', function () {
+          playClickSfx();
           var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);
           $('meta-theme-color').setAttribute('content', next === 'dark' ? '#09090B' : '#FFFFFF');
@@ -1538,39 +1769,63 @@
 
         /* Settings Modal */
         $('settings-btn').addEventListener('click', function () {
+          playClickSfx();
           $('settings-groq-key').value = getGroqKey();
-          $('settings-groq-model').value = getGroqModel();
-          $('settings-groq-status').textContent = getGroqKey() ? 'API key saved locally.' : 'No API key saved.';
+          populateModelSelect(null, getGroqModel());
+          $('settings-groq-status').textContent = getGroqKey()
+            ? 'API key saved locally. Model: ' + getGroqModel()
+            : 'No API key saved.';
+          updateSfxButton();
           $('settings-cal-goal').value = state.calorieGoal;
           $('settings-water-goal').value = state.waterGoalOz;
           $('settings-modal').classList.remove('hidden');
         });
-        $('settings-close').addEventListener('click', function () { $('settings-modal').classList.add('hidden'); });
+        $('settings-close').addEventListener('click', function () {
+          playClickSfx();
+          $('settings-modal').classList.add('hidden');
+        });
         $('settings-save-groq').addEventListener('click', function () {
+          playClickSfx();
           var key = ($('settings-groq-key').value || '').trim();
-          var model = ($('settings-groq-model').value || 'llama-3.3-70b-versatile').trim();
+          var model = ($('settings-groq-model').value || DEFAULT_GROQ_MODEL).trim();
+          if (isRetiredModel(model)) model = DEFAULT_GROQ_MODEL;
           try {
             localStorage.setItem(GROQ_KEY_STORAGE, key);
             localStorage.setItem(GROQ_MODEL_STORAGE, model);
           } catch (e) {}
-          $('settings-groq-status').textContent = key ? 'Saved Groq API key & model.' : 'API key cleared.';
-          toast(key ? 'Groq API key saved' : 'Groq API key cleared');
+          $('settings-groq-status').textContent = key ? 'Saved Groq API key & model (' + model + ').' : 'API key cleared.';
+          toast(key ? 'Groq settings saved' : 'Groq API key cleared');
+        });
+        $('settings-check-models').addEventListener('click', function () {
+          playClickSfx();
+          checkGroqModels();
         });
         $('settings-clear-groq').addEventListener('click', function () {
+          playClickSfx();
           try { localStorage.removeItem(GROQ_KEY_STORAGE); } catch (e) {}
           $('settings-groq-key').value = '';
           $('settings-groq-status').textContent = 'API key removed.';
           toast('Groq API key removed');
         });
+        $('settings-sfx-toggle').addEventListener('click', function () {
+          var next = !isSfxEnabled();
+          setSfxEnabled(next);
+          updateSfxButton();
+          if (next) playClickSfx();
+          toast(next ? 'Sound effects enabled' : 'Sound effects muted');
+        });
         $('settings-save-goal').addEventListener('click', function () {
+          playClickSfx();
           state.calorieGoal = Math.max(500, Number($('settings-cal-goal').value) || 2000);
           saveState(); render(); toast('Calorie goal saved');
         });
         $('settings-save-water').addEventListener('click', function () {
+          playClickSfx();
           state.waterGoalOz = Math.max(8, Number($('settings-water-goal').value) || 64);
           saveState(); render(); toast('Water goal saved');
         });
         $('clear-data-btn').addEventListener('click', function () {
+          playClickSfx();
           state = JSON.parse(JSON.stringify(defaultState));
           saveState(); render(); $('settings-modal').classList.add('hidden'); toast('All data cleared');
         });
@@ -1583,6 +1838,7 @@
           lookupWithGroq(q);
         });
         $('clear-history-btn').addEventListener('click', function () {
+          playClickSfx();
           saveGroqHistory([]);
           renderGroqRecent();
           toast('Recent lookups cleared');
@@ -1604,11 +1860,12 @@
             carbs: entry.carbs,
             fat: entry.fat
           });
-          saveState(); render(); toast('Logged ' + entry.name);
+          saveState(); render(); playClickSfx(); toast('Logged ' + entry.name);
         });
 
         /* Manual Entry Toggle & Submit */
         $('manual-toggle-btn').addEventListener('click', function () {
+          playClickSfx();
           $('manual-entry-form').classList.toggle('hidden');
         });
         $('manual-entry-form').addEventListener('submit', function (e) {
@@ -1629,28 +1886,33 @@
           });
           $('manual-entry-form').reset();
           $('manual-entry-form').classList.add('hidden');
-          saveState(); render(); toast('Logged ' + name);
+          saveState(); render(); playClickSfx(); toast('Logged ' + name);
         });
 
         /* Date & Month Navigation */
         $('prev-day-btn').addEventListener('click', function () {
+          playClickSfx();
           var d = parseKey(currentDateKey); d.setDate(d.getDate() - 1); currentDateKey = dateKey(d); render();
         });
         $('next-day-btn').addEventListener('click', function () {
+          playClickSfx();
           var d = parseKey(currentDateKey); d.setDate(d.getDate() + 1); currentDateKey = dateKey(d); render();
         });
         $('jump-today-btn').addEventListener('click', function () {
+          playClickSfx();
           currentDateKey = dateKey(); render();
         });
         $('prev-month-btn').addEventListener('click', function () {
+          playClickSfx();
           calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1); render();
         });
         $('next-month-btn').addEventListener('click', function () {
+          playClickSfx();
           calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1); render();
         });
         $('calendar-grid').addEventListener('click', function (e) {
           var b = e.target.closest('[data-cal-day]');
-          if (b) { currentDateKey = b.getAttribute('data-cal-day'); render(); }
+          if (b) { playClickSfx(); currentDateKey = b.getAttribute('data-cal-day'); render(); }
         });
 
         /* Delegated Edit / Remove */
@@ -1659,12 +1921,14 @@
           if (ef) { openEditFood(ef.getAttribute('data-edit-food')); return; }
           var df = e.target.closest('[data-del-food]');
           if (df) { deleteFood(df.getAttribute('data-del-food')); return; }
+          var ew = e.target.closest('[data-edit-water]');
+          if (ew) { openEditWater(ew.getAttribute('data-edit-water')); return; }
           var dw = e.target.closest('[data-del-water]');
           if (dw) { deleteWater(dw.getAttribute('data-del-water')); }
         });
 
         /* Edit Food Modal & Serving Auto-Scaling */
-        $('edit-food-close').addEventListener('click', closeEditFood);
+        $('edit-food-close').addEventListener('click', function () { playClickSfx(); closeEditFood(); });
         $('edit-food-delete').addEventListener('click', function () {
           if (editingFoodId !== null) deleteFood(editingFoodId);
           closeEditFood();
@@ -1679,6 +1943,7 @@
         document.querySelectorAll('[data-scale-mult]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             if (!editingFoodBase) return;
+            playClickSfx();
             var mult = Number(btn.getAttribute('data-scale-mult'));
             if (!(mult > 0)) return;
             $('edit-food-serving').value = formatQty(editingFoodBase.qty * mult) + editingFoodBase.unit;
@@ -1707,13 +1972,31 @@
             item.protein = Math.max(0, Number($('edit-food-p').value) || 0);
             item.carbs = Math.max(0, Number($('edit-food-c').value) || 0);
             item.fat = Math.max(0, Number($('edit-food-f').value) || 0);
-            saveState(); render(); toast('Entry updated');
+            saveState(); render(); playClickSfx(); toast('Entry updated');
           }
           closeEditFood();
         });
 
+        /* Edit Water Modal */
+        $('edit-water-close').addEventListener('click', function () { playClickSfx(); closeEditWater(); });
+        $('edit-water-delete').addEventListener('click', function () {
+          if (editingWaterId !== null) deleteWater(editingWaterId);
+          closeEditWater();
+        });
+        $('edit-water-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var list = state.waterLogs[currentDateKey] || [];
+          var item = list.find(function (x) { return String(x.id) === String(editingWaterId); });
+          if (item) {
+            item.oz = Math.max(1, Number($('edit-water-oz').value) || item.oz);
+            item.timestamp = $('edit-water-time').value.trim() || item.timestamp;
+            saveState(); render(); playDropletSfx(); toast('Water entry updated');
+          }
+          closeEditWater();
+        });
+
         /* Close modals on backdrop click */
-        ['settings-modal', 'edit-food-modal'].forEach(function (id) {
+        ['settings-modal', 'edit-food-modal', 'edit-water-modal'].forEach(function (id) {
           var backdrop = $(id);
           backdrop.addEventListener('click', function (e) {
             if (e.target === backdrop) backdrop.classList.add('hidden');
@@ -1741,4 +2024,3 @@
   </script>
 </body>
 </html>
-```
